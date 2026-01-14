@@ -12,8 +12,8 @@ import { exampleActions } from '../state';
 import { memo } from 'react';
 import { useCurrentUserLazyQuery } from '../../../generated/graphql';
 import { FetchButton } from '../components/FetchButton';
+import { theme } from '../../../styles/theme';
 
-const primary = '#1976d2';
 
 const Example = () => {
   const dispatch = useAppDispatch();
@@ -103,7 +103,7 @@ const styles = {
     alignItems: 'center',
   }),
   navBar: css({
-    background: primary,
+    background: theme.palette.primary.main,
     height: 50,
     alignSelf: 'stretch',
     display: 'flex',
