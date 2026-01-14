@@ -1,0 +1,21 @@
+query AllMovieReviews {
+    allMovieReviews {
+        nodes {
+        id
+        body
+        movieId
+        rating
+        title
+        movieByMovieId {
+            id
+            imgUrl
+            releaseDate
+            title
+        }
+        userByUserReviewerId {
+            id
+            name
+        }
+        }
+  }
+}

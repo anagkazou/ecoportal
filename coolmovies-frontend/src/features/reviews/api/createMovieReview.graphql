@@ -1,0 +1,24 @@
+mutation CreateMovieReview($input: CreateMovieReviewInput = {movieReview: {}}) {
+  createMovieReview(input: $input) {
+    clientMutationId
+    userByUserReviewerId {
+      id
+      name
+    }
+    movieByMovieId {
+      id
+      title
+    }
+    movieReview {
+      body
+      id
+      title
+      movieId
+      rating
+      userByUserReviewerId {
+        id
+        name
+      }
+    }
+  }
+}
