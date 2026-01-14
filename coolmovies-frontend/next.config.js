@@ -6,8 +6,8 @@ module.exports = {
   async rewrites() {
     return [
       {
-        source: '/graphql',
-        destination: 'http://localhost:5001/graphql',
+        source: process.env.NEXT_PUBLIC_GRAPHQL_URI,
+        destination: process.env.CODEGEN_SCHEMA_PATH,
       },
     ];
   },
