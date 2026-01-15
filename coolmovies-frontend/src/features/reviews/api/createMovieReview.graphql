@@ -1,6 +1,5 @@
-mutation CreateMovieReview($input: CreateMovieReviewInput = {movieReview: {}}) {
+mutation CreateMovieReview($input: CreateMovieReviewInput!) {
   createMovieReview(input: $input) {
-    clientMutationId
     userByUserReviewerId {
       id
       name
@@ -22,3 +21,4 @@ mutation CreateMovieReview($input: CreateMovieReviewInput = {movieReview: {}}) {
     }
   }
 }
+
