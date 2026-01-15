@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import {
+  Alert,
   Button,
   Card,
   CardContent,
@@ -10,6 +11,7 @@ import {
   MenuItem,
   Rating,
   Select,
+  Snackbar,
   TextField,
   Typography,
 } from '@mui/material';
@@ -19,35 +21,45 @@ import { reviewsActions } from '../../state';
 import { actions, Movie, MovieReview } from '../../state/slice';
 import { memo } from 'react';
 
+interface FormState {
+  title: string;
+  body: string;
+  rating: number | null;
+  movieId: string;
+  errors: Record<string, string>;
+}
+
 const ReviewForm = () => {
   const dispatch = useAppDispatch();
-  const { createReviewLoading, loadingMovies, createReviewError, currentUser } = useAppSelector(
+  const { createReviewLoading, loadingMovies, createReviewError, createReviewSuccess, currentUser } = useAppSelector(
     (state) => state.reviews
   );
   const { movies } = useAppSelector((state) => state.reviews);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [rating, setRating] = useState<number | null>(null);
-  const [movieId, setMovieId] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formState, setFormState] = useState<FormState>({
+    title: '',
+    body: '',
+    rating: null,
+    movieId: '',
+    errors: {},
+  });
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!title.trim()) {
+    if (!formState.title.trim()) {
       newErrors.title = 'Title is required';
     }
-    if (!body.trim()) {
+    if (!formState.body.trim()) {
       newErrors.body = 'Review body is required';
     }
-    if (!rating || rating < 1 || rating > 5) {
+    if (!formState.rating || formState.rating < 1 || formState.rating > 5) {
       newErrors.rating = 'Please select a rating between 1 and 5';
     }
-    if (!movieId) {
+    if (!formState.movieId) {
       newErrors.movieId = 'Please select a movie';
     }
 
-    setErrors(newErrors);
+    setFormState((prev) => ({ ...prev, errors: newErrors }));
     return Object.keys(newErrors).length === 0;
   };
 
@@ -59,10 +71,10 @@ const ReviewForm = () => {
     }
     dispatch(
       reviewsActions.createReview({
-        title: title.trim(),
-        body: body.trim(),
-        rating: rating!,
-        movieId,
+        title: formState.title.trim(),
+        body: formState.body.trim(),
+        rating: formState.rating!,
+        movieId: formState.movieId,
       } as MovieReview)
     );
   };
@@ -70,6 +82,22 @@ const ReviewForm = () => {
   useEffect(() => {
     dispatch(actions.fetchMovies());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (createReviewSuccess) {
+      setFormState({
+        title: '',
+        body: '',
+        rating: null,
+        movieId: '',
+        errors: {},
+      });
+    }
+  }, [createReviewSuccess]);
+
+  const handleCloseSuccess = () => {
+    dispatch(actions.setCreateReviewSuccess(false));
+  };
 
   if (loadingMovies) {
     return (
@@ -90,22 +118,25 @@ const ReviewForm = () => {
           <FormControl
             fullWidth
             margin="normal"
-            error={!!errors.movieId}
+            error={!!formState.errors.movieId}
             required
           >
             <InputLabel id="movie-select-label">Movie</InputLabel>
             <Select
               labelId="movie-select-label"
               id="movie-select"
-              value={movieId}
+              value={formState.movieId}
               label="Movie"
               onChange={(e) => {
-                setMovieId(e.target.value);
-                setErrors((prev) => ({ ...prev, movieId: '' }));
+                setFormState((prev) => ({
+                  ...prev,
+                  movieId: e.target.value,
+                  errors: { ...prev.errors, movieId: '' },
+                }));
               }}
               aria-controls="movie-select-listbox"
-              aria-invalid={!!errors.movieId}
-              aria-describedby={errors.movieId ? 'movie-error' : undefined}
+              aria-invalid={!!formState.errors.movieId}
+              aria-describedby={formState.errors.movieId ? 'movie-error' : undefined}
             >
               {movies?.map((movie) => (
                 <MenuItem key={movie.id} value={movie.id} aria-controls='movie-select-listbox'>
@@ -113,9 +144,9 @@ const ReviewForm = () => {
                 </MenuItem>
               ))}
             </Select>
-            {errors.movieId && (
+            {formState.errors.movieId && (
               <FormHelperText id="movie-error">
-                {errors.movieId}
+                {formState.errors.movieId}
               </FormHelperText>
             )}
           </FormControl>
@@ -126,16 +157,19 @@ const ReviewForm = () => {
             id="review-title"
             margin="normal"
             label="Review Title"
-            value={title}
+            value={formState.title}
             onChange={(e) => {
-              setTitle(e.target.value);
-              setErrors((prev) => ({ ...prev, title: '' }));
+              setFormState((prev) => ({
+                ...prev,
+                title: e.target.value,
+                errors: { ...prev.errors, title: '' },
+              }));
             }}
-            error={!!errors.title}
-            helperText={errors.title}
+            error={!!formState.errors.title}
+            helperText={formState.errors.title}
             required
-            aria-invalid={!!errors.title}
-            aria-describedby={errors.title ? 'title-error' : undefined}
+            aria-invalid={!!formState.errors.title}
+            aria-describedby={formState.errors.title ? 'title-error' : undefined}
           />
 
           <TextField
@@ -144,18 +178,21 @@ const ReviewForm = () => {
             id="review-body"
             margin="normal"
             label="Review Body"
-            value={body}
+            value={formState.body}
             onChange={(e) => {
-              setBody(e.target.value);
-              setErrors((prev) => ({ ...prev, body: '' }));
+              setFormState((prev) => ({
+                ...prev,
+                body: e.target.value,
+                errors: { ...prev.errors, body: '' },
+              }));
             }}
-            error={!!errors.body}
-            helperText={errors.body}
+            error={!!formState.errors.body}
+            helperText={formState.errors.body}
             multiline
             rows={4}
             required
-            aria-invalid={!!errors.body}
-            aria-describedby={errors.body ? 'body-error' : undefined}
+            aria-invalid={!!formState.errors.body}
+            aria-describedby={formState.errors.body ? 'body-error' : undefined}
           />
 
           <div css={styles.ratingContainer}>
@@ -165,18 +202,21 @@ const ReviewForm = () => {
             <Rating
               name="review-rating"
               id="review-rating"
-              value={rating}
+              value={formState.rating}
               onChange={(_, newValue) => {
-                setRating(newValue);
-                setErrors((prev) => ({ ...prev, rating: '' }));
+                setFormState((prev) => ({
+                  ...prev,
+                  rating: newValue,
+                  errors: { ...prev.errors, rating: '' },
+                }));
               }}
               max={5}
-              aria-invalid={!!errors.rating}
-              aria-describedby={errors.rating ? 'rating-error' : undefined}
+              aria-invalid={!!formState.errors.rating}
+              aria-describedby={formState.errors.rating ? 'rating-error' : undefined}
             />
-            {errors.rating && (
+            {formState.errors.rating && (
               <FormHelperText id="rating-error" error css={styles.ratingError}>
-                {errors.rating}
+                {formState.errors.rating}
               </FormHelperText>
             )}
           </div>
@@ -197,6 +237,16 @@ const ReviewForm = () => {
             {createReviewLoading ? 'Submitting...' : 'Submit Review'}
           </Button>
         </form>
+        <Snackbar
+          open={createReviewSuccess}
+          autoHideDuration={6000}
+          onClose={handleCloseSuccess}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        >
+          <Alert onClose={handleCloseSuccess} severity="success" sx={{ width: '100%' }}>
+            Review submitted successfully!
+          </Alert>
+        </Snackbar>
       </CardContent>
     </Card>
   );

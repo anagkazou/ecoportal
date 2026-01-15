@@ -43,6 +43,7 @@ interface ReviewState {
   movieReviews: MovieReview[];
   createReviewLoading: boolean;
   createReviewError: string | null;
+  createReviewSuccess: boolean;
   fetchMoviewsError: string | null;
   currentUser: User | null;
   currentUserError: string | null;
@@ -56,6 +57,7 @@ const initialState: ReviewState = {
   movieReviews: [],
   createReviewLoading: false,
   createReviewError: null,
+  createReviewSuccess: false,
   fetchMoviewsError: null,
   currentUser: null,
   currentUserError: null,
@@ -85,11 +87,16 @@ export const reviewsSlice = createSlice({
       state.loadingMovieReviews = false;
       if (state.createReviewLoading) {
         state.createReviewLoading = false;
+        state.createReviewSuccess = true;
       }
     },
     setCreateReviewError: (state, action: PayloadAction<string | null>) => {
       state.createReviewError = action.payload;
       state.createReviewLoading = false;
+      state.createReviewSuccess = false;
+    },
+    setCreateReviewSuccess: (state, action: PayloadAction<boolean>) => {
+      state.createReviewSuccess = action.payload;
     },
     createReview: (state, action: PayloadAction<MovieReview>) => {
       if (!action.payload.id) {
