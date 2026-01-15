@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../../state/store';
 import ReviewList from '../components/ReviewList/ReviewList';
 import { actions } from '../state/slice';
 import ReviewForm from '../components/ReviewForm/ReviewForm';
+import { theme } from '../../../styles/theme';
 
 
 const Reviews = () => {
@@ -58,8 +59,9 @@ const styles = {
         alignItems: 'center',
     }),
     navBar: css({
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: theme.palette.primary.main,
         height: 64,
+        color: 'white',
         alignSelf: 'stretch',
         display: 'flex',
         alignItems: 'center',
