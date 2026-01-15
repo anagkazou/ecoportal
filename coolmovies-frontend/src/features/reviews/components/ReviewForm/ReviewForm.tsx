@@ -75,7 +75,7 @@ const ReviewForm = () => {
     return (
       <div css={styles.card}>
         <CardContent>
-          <CircularProgress aria-label="Loading movies" />
+          <CircularProgress  />
         </CardContent>
       </div>
     );
@@ -86,7 +86,7 @@ const ReviewForm = () => {
         <Typography variant="h5" component="h2" css={styles.title}>
           Add a Review
         </Typography>
-        <form onSubmit={handleSubmit} aria-label="Create movie review form">
+        <form onSubmit={handleSubmit} >
           <FormControl
             fullWidth
             margin="normal"
@@ -103,12 +103,12 @@ const ReviewForm = () => {
                 setMovieId(e.target.value);
                 setErrors((prev) => ({ ...prev, movieId: '' }));
               }}
-              aria-required="true"
+              aria-controls="movie-select-listbox"
               aria-invalid={!!errors.movieId}
               aria-describedby={errors.movieId ? 'movie-error' : undefined}
             >
               {movies?.map((movie) => (
-                <MenuItem key={movie.id} value={movie.id}>
+                <MenuItem key={movie.id} value={movie.id} aria-controls='movie-select-listbox'>
                   {movie.title}
                 </MenuItem>
               ))}
@@ -122,6 +122,8 @@ const ReviewForm = () => {
 
           <TextField
             fullWidth
+            name="title"
+            id="review-title"
             margin="normal"
             label="Review Title"
             value={title}
@@ -132,13 +134,14 @@ const ReviewForm = () => {
             error={!!errors.title}
             helperText={errors.title}
             required
-            aria-required="true"
             aria-invalid={!!errors.title}
             aria-describedby={errors.title ? 'title-error' : undefined}
           />
 
           <TextField
             fullWidth
+            name="body"
+            id="review-body"
             margin="normal"
             label="Review Body"
             value={body}
@@ -151,29 +154,28 @@ const ReviewForm = () => {
             multiline
             rows={4}
             required
-            aria-required="true"
             aria-invalid={!!errors.body}
             aria-describedby={errors.body ? 'body-error' : undefined}
           />
 
           <div css={styles.ratingContainer}>
-            <Typography component="legend" css={styles.ratingLabel}>
+            <Typography component="legend" id="rating-label" css={styles.ratingLabel}>
               Rating
             </Typography>
             <Rating
               name="review-rating"
+              id="review-rating"
               value={rating}
               onChange={(_, newValue) => {
                 setRating(newValue);
                 setErrors((prev) => ({ ...prev, rating: '' }));
               }}
               max={5}
-              aria-required="true"
               aria-invalid={!!errors.rating}
               aria-describedby={errors.rating ? 'rating-error' : undefined}
             />
             {errors.rating && (
-              <FormHelperText error css={styles.ratingError}>
+              <FormHelperText id="rating-error" error css={styles.ratingError}>
                 {errors.rating}
               </FormHelperText>
             )}
@@ -191,7 +193,6 @@ const ReviewForm = () => {
             fullWidth
             css={styles.submitButton}
             disabled={createReviewLoading}
-            aria-label="Submit review"
           >
             {createReviewLoading ? 'Submitting...' : 'Submit Review'}
           </Button>
