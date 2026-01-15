@@ -69,7 +69,7 @@ const ReviewForm = () => {
 
   useEffect(() => {
     dispatch(actions.fetchMovies());
-  }, []);
+  }, [dispatch]);
 
   if (loadingMovies) {
     return (

@@ -1,1 +1,1 @@
-export { default as Reviews } from './templates/Reviews';
+export { default as Reviews } from './templates/reviews';

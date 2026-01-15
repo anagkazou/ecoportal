@@ -29,6 +29,8 @@ export interface MovieReview {
   movieByMovieId: {
     id: string;
     title: string;
+    imgUrl?: string;
+    releaseDate?: string;
   };
 }
 
