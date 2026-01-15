@@ -4,13 +4,15 @@ import { memo, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../state/store';
 import ReviewList from '../components/ReviewList/ReviewList';
 import { actions } from '../state/slice';
+import ReviewForm from '../components/ReviewForm/ReviewForm';
 
 
 const Reviews = () => {
     const dispatch = useAppDispatch();
-    const { fetchMoviewsError } = useAppSelector((state) => state.reviews);
 
-  
+    useEffect(() => {
+        dispatch(actions.fetchCurrentUser());
+    }, [dispatch]);
     
     return (
         <div css={styles.root}>
@@ -28,13 +30,7 @@ const Reviews = () => {
                     Browse reviews and share your thoughts on your favorite movies.
                 </Typography>
 
-                {fetchMoviewsError && (
-                    <Paper css={styles.errorPaper} elevation={1}>
-                        <Typography color="error" variant="body1">
-                            {fetchMoviewsError}
-                        </Typography>
-                    </Paper>
-                )}
+                
 
                 <div css={styles.content}>
                     <div css={styles.reviewsSection}>

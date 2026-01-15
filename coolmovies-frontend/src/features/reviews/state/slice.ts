@@ -66,30 +66,51 @@ export const reviewsSlice = createSlice({
   name: 'reviews',
   initialState,
   reducers: {
+    fetchMovies: (state) => {
+      state.loadingMovies = true;
+      state.fetchMoviewsError = null;
+    },
     setMovies: (state, action: PayloadAction<Movie[]>) => {
       state.movies = action.payload;
+      state.loadingMovies = false;
+    },
+    fetchMovieReviews: (state) => {
+      state.loadingMovieReviews = true;
+      state.fetchMoviewsError = null;
     },
     setMovieReviews: (state, action: PayloadAction<MovieReview[]>) => {
       state.movieReviews = action.payload;
       state.loadingMovieReviews = false;
+      if (state.createReviewLoading) {
+        state.createReviewLoading = false;
+      }
     },
     setCreateReviewError: (state, action: PayloadAction<string | null>) => {
       state.createReviewError = action.payload;
       state.createReviewLoading = false;
     },
     createReview: (state, action: PayloadAction<MovieReview>) => {
-      state.createReviewLoading = true;
-      state.createReviewError = null;
-      state.movieReviews.push(action.payload);
+      if (!action.payload.id) {
+        state.createReviewLoading = true;
+        state.createReviewError = null;
+      }
     },
     setFetchMoviewsError: (state, action: PayloadAction<string | null>) => {
       state.fetchMoviewsError = action.payload;
+      state.loadingMovies = false;
+      state.loadingMovieReviews = false;
+    },
+    fetchCurrentUser: (state) => {
+      state.loadingCurrentUser = true;
+      state.currentUserError = null;
     },
     setCurrentUser: (state, action: PayloadAction<User | null>) => {
       state.currentUser = action.payload;
+      state.loadingCurrentUser = false;
     },
     setCurrentUserError: (state, action: PayloadAction<string | null>) => {
       state.currentUserError = action.payload;
+      state.loadingCurrentUser = false;
     },
     setLoadingMovies: (state, action: PayloadAction<boolean>) => {
       state.loadingMovies = action.payload;

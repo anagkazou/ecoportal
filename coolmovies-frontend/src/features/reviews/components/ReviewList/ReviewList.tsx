@@ -19,7 +19,7 @@ const ReviewList = () => {
   const { fetchMoviewsError } = useAppSelector((state) => state.reviews);
 
   useEffect(() => {
-    dispatch(actions.setMovieReviews([]));
+    dispatch(actions.fetchMovieReviews());
 }, [dispatch]); 
 
   if (fetchMoviewsError) {

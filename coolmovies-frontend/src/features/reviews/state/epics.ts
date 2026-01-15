@@ -1,21 +1,21 @@
 import { Epic, StateObservable } from 'redux-observable';
 import { filter, switchMap } from 'rxjs/operators';
-import { actions, SliceAction } from './slice';
+import { actions, Movie, SliceAction } from './slice';
 import { RootState } from '../../../state/store';
 import { EpicDependencies } from '../../../state/types';
 import { AllMovieReviewsDocument, AllMovieReviewsQuery, AllMovieReviewsQueryResult, AllMovieReviewsQueryVariables, AllMoviesDocument, AllMoviesQuery, AllMoviesQueryResult, AllMoviesQueryVariables, CreateMovieReviewDocument, CreateMovieReviewMutation, CreateMovieReviewMutationResult, CreateMovieReviewMutationVariables, CurrentUserDocument, CurrentUserQuery, CurrentUserQueryResult, CurrentUserQueryVariables } from "../../../generated/graphql";
 
 export const fetchAllMoviesEpic: Epic<SliceAction[keyof SliceAction], any, RootState, EpicDependencies> = (action$, state$, { client }) => 
   action$.pipe(
-    filter(actions.setMovies.match),
+    filter(actions.fetchMovies.match),
     switchMap(async ()=> {
       try{
         const response  = await client.query<AllMoviesQuery, AllMoviesQueryVariables>({
           query: AllMoviesDocument,
           fetchPolicy: 'network-only',
         });
-        const movies = (response.data?.allMovies?.nodes || []).filter((movie): movie is NonNullable<typeof movie> => movie !== null);
-        return actions.setMovies(movies as any);
+        const movies = (response.data?.allMovies?.nodes || [])
+        return actions.setMovies(movies as Movie []);
       } catch (error: any) {
         return actions.setFetchMoviewsError((error as Error).message);
       }
@@ -24,7 +24,7 @@ export const fetchAllMoviesEpic: Epic<SliceAction[keyof SliceAction], any, RootS
 
 export const fetchAllMovieReviewsEpic: Epic<SliceAction[keyof SliceAction], any, RootState, EpicDependencies> = 
 (action$, state$, { client }) => action$.pipe(
-  filter(actions.setMovieReviews.match),
+  filter(actions.fetchMovieReviews.match),
   switchMap(async ()=> {
     try{
       const response = await client.query<AllMovieReviewsQuery, AllMovieReviewsQueryVariables>({
@@ -40,7 +40,7 @@ export const fetchAllMovieReviewsEpic: Epic<SliceAction[keyof SliceAction], any,
 
 export const fetchCurrentUserEpic: Epic<SliceAction[keyof SliceAction], any, RootState, EpicDependencies> = 
 (action$, state$, { client }) => action$.pipe(
-  filter(actions.setCurrentUser.match),
+  filter(actions.fetchCurrentUser.match),
   switchMap(async ()=> {
     try{
       const response = await client.query<CurrentUserQuery, CurrentUserQueryVariables>({
@@ -58,13 +58,20 @@ export const createMovieReviewEpic: Epic<SliceAction[keyof SliceAction], any, Ro
 (action$, state$, { client }) => action$.pipe(
   filter(actions.createReview.match),
   switchMap(async (action) => {
+    if (action.payload.id) {
+      return actions.setCreateReviewError(null);
+    }
+    
     try{
       const response = await client.mutate<CreateMovieReviewMutation, CreateMovieReviewMutationVariables>({
         mutation: CreateMovieReviewDocument,
         variables: {
           input: {
             movieReview: {
-              ...action.payload,
+              title: action.payload.title,
+              body: action.payload.body,
+              rating: action.payload.rating,
+              movieId: action.payload.movieId,
               userReviewerId: state$.value.reviews.currentUser?.id,
             },
           },
@@ -74,7 +81,8 @@ export const createMovieReviewEpic: Epic<SliceAction[keyof SliceAction], any, Ro
       if (!movieReview) {
         return actions.setCreateReviewError('Failed to create review');
       }
-      return actions.createReview(movieReview as any);
+    
+      return actions.fetchMovieReviews();
     } catch (error: any) {
       return actions.setCreateReviewError((error as Error).message);
     }
