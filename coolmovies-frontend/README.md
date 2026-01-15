@@ -1,44 +1,172 @@
-# Important Note
+# CoolMovies Reviews Feature - Submission
 
-When submitting, please add the following user(s) as collaborators to your **private** repo:
+## Overview
 
-- GitHub `@SamuelCarlos`
-- Gitlab `@samuel.xavier`
+This submission implements a complete movie reviews feature for the CoolMovies application. Users can view all movie reviews and submit new reviews with ratings. The implementation follows the existing codebase patterns and uses all required tooling: Next.js, MUI, Redux Toolkit, Redux-Observable, and Apollo GraphQL.
 
-# Coolmovies web challenge
+## Completed Requirements
 
-You have to add the cool movies review feature to the existing `coolmovies-frontend`. You are required to add a new `/reviews` endpoint to the application that renders a list of movies. A user should be able to add a new review with a rating.
+### Core Features
 
-We have created a basic app for you to get started in.
+1. **Movie Reviews Listing** (`/reviews` page)
+   - Displays all movie reviews in a card-based layout
+   - Shows review title, body, rating, movie information, and reviewer name
+   - Handles loading, empty, and error states
+   - Responsive design with proper spacing and typography
 
-What tooling has been setup for you: **You must use these tools to complete the test.**
+2. **Add New Reviews**
+   - Form with movie selection, title, body, and rating fields
+   - Client-side validation with error messages
+   - Success feedback via Material-UI Snackbar
+   - Form automatically clears after successful submission
+   - Sticky positioning on desktop for better UX
 
-- [Next.js](https://nextjs.org/) (Build Framework)
-- [MUI](https://mui.com/) (Component Library)
-- [Redux Toolkit](https://redux-toolkit.js.org/) (State Management)
-- [Redux-Observable](https://redux-observable.js.org/) (State Side-effect Middleware)
-- [Apollo GraphQL](https://www.apollographql.com/) (GraphQL Query Client)
+### Additional Enhancements
 
-If you're unfamiliar with any of these, please read their documentation. We have also added some example code for the ideal patterns we would like to see. Have a look at `src/pages/index.tsx`.
+1. **Custom MUI Theme**: Changed default blue theme color to match design requirements
+2. **Environment Variable**: GraphQL URL is configurable via environment variables
+3. **Unit Tests**: Comprehensive test coverage for `ReviewForm` and `ReviewList` components (all tests passing)
+4. **Accessibility**: Full WCAG 2.2 compliance with proper ARIA attributes, labels, and semantic HTML
 
-We are providing you a GraphQL API mock application to consume. We have also setup [GraphQL Codegen](https://the-guild.dev/graphql/codegen) for you. This will automatically generate graphql documents and hooks for you. To run this run `yarn graphql-types` with the backend running. To add more queries for this test just add more `*.graphql` files.
+## Architecture & Approach
 
-## Acceptance Criteria
+### State Management Strategy
 
-**You will be evaluated on your UI/UX. We expect this to be at the level of a basic prototype; clean and clear flow.**
+I implemented a **fetch/set action pattern** to prevent infinite loops and ensure clear data flow:
 
-**You will be evaluated on critical thinking and decision making, so be mindful of any direction you take**
+- **Fetch Actions** (`fetchMovies`, `fetchMovieReviews`, `fetchCurrentUser`): Triggered by components, set loading states
+- **Set Actions** (`setMovies`, `setMovieReviews`, `setCurrentUser`): Dispatched by epics after successful API calls
 
-**You will be evaluated against your ability to understand and use the tooling provided and mimic existing patterns that are shown in the examples.**
+This separation ensures that epics listen for fetch actions and dispatch set actions, preventing circular dependencies.
 
-There are 2 main components for this feature, they **MUST** be completed and working:
+### Redux-Observable Epics
 
-1. Listing of the movie reviews.
-2. Adding additional reviews.
+All side effects (GraphQL queries/mutations) are handled through Redux-Observable epics:
 
-Additional things we would like to see:
+- `fetchAllMoviesEpic`: Fetches available movies for the review form
+- `fetchAllMovieReviewsEpic`: Fetches all reviews for display
+- `fetchCurrentUserEpic`: Fetches current user (called once on page load)
+- `createMovieReviewEpic`: Creates a new review, then refetches the reviews list to ensure consistency
 
-1. Our designers don't like the default MUI blue. Change this.
-2. Make the proxied GraphQL URL an environment variable.
-3. Add a few unit tests to your code. (These must pass).
-4. Acessibility is important, [ARC Toolkit](https://chromewebstore.google.com/detail/arc-toolkit/chdkkkccnlfncngelccgbgfmjebmkmce?hl=en) extension is a good companion on this. Configure it to WCAG 2.1 and focus on **errors**.
+The epic pattern keeps components clean and testable, with all async logic centralized.
+
+### Form State Management
+
+I consolidated all form state into a **single state object** instead of multiple `useState` hooks:
+
+```typescript
+interface FormState {
+  title: string;
+  body: string;
+  rating: number | null;
+  movieId: string;
+  errors: Record<string, string>;
+}
+```
+
+**Benefits:**
+- Easier to reset form (single `setFormState` call)
+- Better TypeScript type safety
+- Cleaner state updates using spread syntax
+- Single source of truth
+
+### Success Feedback Pattern
+
+Success feedback is managed through **Redux state** rather than local component state:
+
+1. When `setMovieReviews` is dispatched and `createReviewLoading === true`, the slice sets `createReviewSuccess = true`
+2. Component's `useEffect` watches `createReviewSuccess` and clears the form
+3. Material-UI Snackbar displays success message
+4. User can dismiss, which dispatches `setCreateReviewSuccess(false)`
+
+This approach keeps success state in Redux, making it accessible and testable across the application.
+
+### GraphQL Mutation Handling
+
+I explicitly select only the required fields in the `createMovieReview` mutation to prevent sending GraphQL-specific fields like `__typename` and nested objects that aren't part of the input type:
+
+```typescript
+movieReview: {
+  title: action.payload.title,
+  body: action.payload.body,
+  rating: action.payload.rating,
+  movieId: action.payload.movieId,
+  userReviewerId: state$.value.reviews.currentUser?.id,
+}
+```
+
+This prevents GraphQL validation errors and ensures clean data submission.
+
+## Key Design Decisions
+
+1. **Feature-Based Structure**: Organized code by feature (`reviews/`) with clear separation: `components/`, `state/`, `templates/`, `api/`, `__tests__/`
+
+2. **Centralized Tests**: All tests in `__tests__/` folder at feature level for easier maintenance and discovery
+
+3. **User Fetching Strategy**: Current user is fetched once on page mount in the `Reviews` template, not in the form component, preventing unnecessary API calls
+
+4. **Refetch After Create**: After creating a review, the epic refetches the entire reviews list to ensure the UI shows the latest data
+
+5. **Sticky Form on Desktop**: Form stays visible while scrolling on desktop for better UX, with responsive fallback to normal flow on mobile
+
+6. **Memoized Components**: Used `memo()` to prevent unnecessary re-renders and improve performance
+
+7. **Accessibility First**: All form controls have proper `aria-label`, `aria-controls`, `aria-describedby`, and semantic HTML for screen readers
+
+## Testing
+
+I wrote comprehensive unit tests using Jest and React Testing Library:
+
+- **ReviewForm Tests**: Form rendering, validation, submission, loading states, error handling
+- **ReviewList Tests**: List rendering, empty states, loading states, error handling
+
+All tests pass and follow the existing testing patterns in the codebase. Tests use mocked Redux stores and verify both UI rendering and action dispatching.
+
+## File Structure
+
+```
+src/features/reviews/
+├── __tests__/              # Centralized test files
+│   ├── ReviewForm.test.tsx
+│   └── ReviewList.test.tsx
+├── api/                     # GraphQL queries/mutations
+│   ├── createMovieReview.graphql
+│   ├── movies.graphql
+│   └── reviews.graphql
+├── components/              # Reusable UI components
+│   ├── ReviewForm/
+│   └── ReviewList/
+├── state/                    # Redux state management
+│   ├── slice.ts              # State + reducers
+│   ├── epics.ts               # Side effects
+│   └── index.ts
+├── templates/                # Page templates
+│   └── reviews.tsx
+└── index.tsx
+```
+
+## Challenges & Solutions
+
+1. **Infinite Loop Prevention**: Initially had epics listening to their own output actions. Solved by implementing fetch/set action pattern.
+
+2. **GraphQL Mutation Errors**: Mutation was receiving extra fields. Solved by explicitly selecting only required input fields.
+
+3. **Success State Management**: Tried callback pattern initially but found Redux state approach cleaner and more maintainable.
+
+4. **Form State Complexity**: Multiple useState hooks made form management messy. Consolidated into single state object for better maintainability.
+
+## Running the Application
+
+1. Install dependencies: `yarn install`
+2. Start the backend GraphQL server
+3. Generate GraphQL types: `yarn graphql-types`
+4. Start the frontend: `yarn dev`
+5. Navigate to `/reviews` to see the feature
+
+## Running Tests
+
+```bash
+yarn test
+```
+
+All tests should pass. Tests are located in `src/features/reviews/__tests__/`.
