@@ -15,7 +15,6 @@ import { actions, MovieReview } from '../../state/slice';
 const ReviewList = () => {
     const dispatch = useAppDispatch();
     const { movieReviews: reviews } = useAppSelector((state) => state.reviews);
-    console.log(reviews);
   const { fetchMoviewsError } = useAppSelector((state) => state.reviews);
 
   useEffect(() => {

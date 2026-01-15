@@ -52,13 +52,11 @@ const ReviewForm = () => {
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    console.log("got here", validate(), currentUser);
     e.preventDefault();
 
     if (!validate() || !currentUser) {
       return;
     }
-    console.log("got here 2");
     dispatch(
       reviewsActions.createReview({
         title: title.trim(),
