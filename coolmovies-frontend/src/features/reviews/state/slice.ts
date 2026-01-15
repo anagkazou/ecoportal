@@ -44,6 +44,9 @@ interface ReviewState {
   fetchMoviewsError: string | null;
   currentUser: User | null;
   currentUserError: string | null;
+  loadingMovies: boolean;
+  loadingMovieReviews: boolean;
+  loadingCurrentUser: boolean;
 }
 
 const initialState: ReviewState = {
@@ -54,6 +57,9 @@ const initialState: ReviewState = {
   fetchMoviewsError: null,
   currentUser: null,
   currentUserError: null,
+  loadingMovies: true,
+  loadingMovieReviews: true,
+  loadingCurrentUser: true,
 }
 
 export const reviewsSlice = createSlice({
@@ -65,6 +71,7 @@ export const reviewsSlice = createSlice({
     },
     setMovieReviews: (state, action: PayloadAction<MovieReview[]>) => {
       state.movieReviews = action.payload;
+      state.loadingMovieReviews = false;
     },
     setCreateReviewError: (state, action: PayloadAction<string | null>) => {
       state.createReviewError = action.payload;
@@ -83,6 +90,15 @@ export const reviewsSlice = createSlice({
     },
     setCurrentUserError: (state, action: PayloadAction<string | null>) => {
       state.currentUserError = action.payload;
+    },
+    setLoadingMovies: (state, action: PayloadAction<boolean>) => {
+      state.loadingMovies = action.payload;
+    },
+    setLoadingMovieReviews: (state, action: PayloadAction<boolean>) => {
+      state.loadingMovieReviews = action.payload;
+    },
+    setLoadingCurrentUser: (state, action: PayloadAction<boolean>) => {
+      state.loadingCurrentUser = action.payload;
     },
   },
 });
