@@ -41,7 +41,7 @@ const Reviews = () => {
                     </div>
 
                     <div css={styles.formSection}>
-                        {/* <ReviewForm  /> */}
+                         <ReviewForm  />
                     </div>
                 </div>
             </div>
@@ -114,8 +114,13 @@ const styles = {
         minWidth: 0,
     }),
     formSection: css({
+        position: 'sticky',
+        top: 24,
+        alignSelf: 'flex-start',
         '@media (max-width: 960px)': {
             order: -1,
+            position: 'relative',
+            top: 0,
         },
     }),
     sectionTitle: css({
